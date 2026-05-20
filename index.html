@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Google AI Studio — BMW Case Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,300;0,400;0,700;0,900;1,300&display=swap" rel="stylesheet">
+<style>
+
+/* ═══════════════════════════════════════════════
+   BMW DESIGN SYSTEM — EXACT TOKENS
+   BMW Blue: #1c69d4 (interactive only, never decorative)
+   Focus Blue: #0653b6
+   Near Black: #262626
+   Meta Gray: #757575
+   Silver: #bbbbbb
+   White: #ffffff
+   Zero border-radius everywhere
+   Weight system: 300 / 400 / 700 / 900
+   Line-heights: 1.15–1.30 (compressed, German-engineered)
+   Uppercase display at weight 300
+═══════════════════════════════════════════════ */
+
+:root {
+  --bmw-blue:        #1c69d4;
+  --bmw-blue-focus:  #0653b6;
+  --bmw-near-black:  #262626;
+  --bmw-meta-gray:   #757575;
+  --bmw-silver:      #bbbbbb;
+  --bmw-white:       #ffffff;
+  --bmw-dark-hero:   #1a1a1a;
+  --bmw-dark-raised: #222222;
+  --bmw-dark-line:   rgba(255,255,255,0.10);
+  --bmw-light-line:  rgba(0,0,0,0.10);
+  /* Google brand stripe only */
+  --g-blue:   #4285F4;
+  --g-red:    #EA4335;
+  --g-yellow: #FBBC04;
+  --g-green:  #34A853;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Barlow', 'BMWTypeNextLatin', Helvetica, Arial, sans-serif;
+  background: var(--bmw-white);
+  color: var(--bmw-near-black);
+  overflow-x: hidden;
+}
+
+/* ── TYPOGRAPHY SYSTEM ─────────────────────── */
+/* Display: 300 weight, uppercase, tight */
+.t-display {
+  font-weight: 300;
+  text-transform: uppercase;
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+}
+/* Section heading: 400 weight */
+.t-section {
+  font-weight: 400;
+  line-height: 1.20;
+}
+/* Body: 400, tight */
+.t-body {
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--bmw-near-black);
+}
+/* Meta / label */
+.t-meta {
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--bmw-meta-gray);
+  text-transform: uppercase;
+  letter-spacing: 0.10em;
+  font-size: 11px;
+}
+
+/* ── NAV ─────────────────────────────────── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  height: 60px;
+  background: var(--bmw-dark-hero);
+  display: flex; align-items: center;
+  padding: 0 48px;
+  z-index: 200;
+  gap: 0;
+}
+.nav-logo-wrap {
+  display: flex; align-items: center; gap: 20px;
+}
+.bmw-roundel {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.2);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.bmw-roundel svg { width: 40px; height: 40px; }
+.nav-divider-v {
+  width: 1px; height: 28px;
+  background: rgba(255,255,255,0.15);
+  margin: 0 24px;
+}
+.nav-site-name {
+  font-size: 14px; font-weight: 900;
+  color: var(--bmw-white);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  line-height: 1.15;
+}
+.nav-right {
+  margin-left: auto;
+  display: flex; align-items: center; gap: 24px;
+}
+.nav-link {
+  font-size: 13px; font-weight: 700;
+  color: rgba(255,255,255,0.6);
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  line-height: 1.15;
+}
+.nav-cta {
+  font-size: 13px; font-weight: 700;
+  color: var(--bmw-white);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border-bottom: 1px solid var(--bmw-blue);
+  padding-bottom: 2px;
+  text-decoration: none;
+  transition: border-color 0.2s;
+}
+.nav-cta:hover { border-color: white; }
+
+/* ── GOOGLE STRIPE ─────────────────────────── */
+.g-stripe {
+  height: 3px;
+  background: linear-gradient(90deg,
+    var(--g-blue) 25%,
+    var(--g-red) 25% 50%,
+    var(--g-yellow) 50% 75%,
+    var(--g-green) 75%);
+}
+
+/* ── HERO — DARK ───────────────────────────── */
+.hero {
+  min-height: 100vh;
+  background: var(--bmw-dark-hero);
+  display: flex; flex-direction: column;
+  justify-content: flex-end;
+  padding: 60px 0 0;
+  position: relative;
+  overflow: hidden;
+}
+/* Subtle geometric background — NOT colorful orbs */
+.hero-lines {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 80px 80px;
+}
+.hero-glow {
+  position: absolute;
+  width: 800px; height: 800px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(28,105,212,0.12) 0%, transparent 70%);
+  top: -200px; right: -100px;
+  pointer-events: none;
+}
+.hero-content {
+  position: relative;
+  padding: 100px 80px 80px;
+  max-width: 1400px;
+}
+.hero-eyebrow {
+  display: flex; align-items: center; gap: 16px;
+  margin-bottom: 40px;
+  opacity: 0; animation: fadeUp 0.7s 0.1s ease forwards;
+}
+.hero-eyebrow-line {
+  width: 32px; height: 1px; background: var(--bmw-blue);
+}
+.hero-eyebrow-text {
+  font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.14em;
+  color: var(--bmw-blue);
+}
+
+.hero-title {
+  font-size: clamp(52px, 7vw, 88px);
+  font-weight: 300;
+  text-transform: uppercase;
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+  color: var(--bmw-white);
+  max-width: 860px;
+  margin-bottom: 48px;
+  opacity: 0; animation: fadeUp 0.7s 0.2s ease forwards;
+}
+.hero-title-accent {
+  color: var(--bmw-blue);
+}
+
+.hero-desc {
+  font-size: 17px; font-weight: 300;
+  color: rgba(255,255,255,0.55);
+  max-width: 520px;
+  line-height: 1.60;
+  margin-bottom: 56px;
+  opacity: 0; animation: fadeUp 0.7s 0.3s ease forwards;
+}
+
+.hero-meta-row {
+  display: flex; gap: 0;
+  border-top: 1px solid var(--bmw-dark-line);
+  opacity: 0; animation: fadeUp 0.7s 0.4s ease forwards;
+}
+.hero-meta-item {
+  padding: 28px 48px 28px 0;
+  margin-right: 48px;
+  border-right: 1px solid var(--bmw-dark-line);
+}
+.hero-meta-item:last-child { border-right: none; margin-right: 0; }
+.hero-meta-label {
+  font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.14em;
+  color: var(--bmw-meta-gray); margin-bottom: 6px;
+}
+.hero-meta-val {
+  font-size: 15px; font-weight: 700;
+  color: var(--bmw-white);
+  text-transform: uppercase; letter-spacing: 0.04em;
+}
+
+/* Live badge */
+.live-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.10em;
+  color: var(--bmw-white);
+  border: 1px solid rgba(255,255,255,0.2);
+  padding: 6px 14px;
+}
+.live-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%; background: var(--bmw-blue);
+  animation: blink 1.2s ease-in-out infinite;
+}
+@keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.2; } }
+
+/* BMW badge top-right */
+.hero-badge-area {
+  position: absolute; top: 80px; right: 80px;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 16px;
+  opacity: 0; animation: fadeIn 1s 0.5s ease forwards;
+}
+.collab-text {
+  font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.14em;
+  color: var(--bmw-meta-gray);
+}
+.google-g-badge {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 12px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  color: rgba(255,255,255,0.4);
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; } to { opacity: 1; }
+}
+
+/* ── VIDEO SECTION — DARK ──────────────────── */
+.video-section {
+  background: var(--bmw-dark-hero);
+  padding: 0 80px 80px;
+}
+.video-label-row {
+  display: flex; align-items: center; gap: 20px;
+  padding: 48px 0 24px;
+  border-top: 1px solid var(--bmw-dark-line);
+}
+.video-label-text {
+  font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.12em;
+  color: var(--bmw-meta-gray);
+}
+.video-wrapper {
+  position: relative;
+  background: #000;
+  overflow: hidden;
+}
+.video-overlay {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  padding: 24px 32px;
+  background: linear-gradient(transparent, rgba(0,0,0,0.8));
+  display: flex; align-items: center; justify-content: space-between;
+}
+.video-overlay-title {
+  font-size: 13px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  color: rgba(255,255,255,0.7);
+}
+
+/* ── SECTION BASE ──────────────────────────── */
+section { padding: 100px 80px; }
+
+.section-eyebrow {
+  display: flex; align-items: center; gap: 14px;
+  margin-bottom: 28px;
+}
+.eyebrow-line { width: 28px; height: 1px; }
+.eyebrow-line-blue { background: var(--bmw-blue); }
+.eyebrow-line-white { background: rgba(255,255,255,0.3); }
+.eyebrow-line-gray  { background: var(--bmw-silver); }
+
+.eyebrow-text {
+  font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.14em;
+}
+.eyebrow-text-blue  { color: var(--bmw-blue); }
+.eyebrow-text-white { color: rgba(255,255,255,0.5); }
+.eyebrow-text-gray  { color: var(--bmw-meta-gray); }
+
+.section-title-light {
+  font-size: clamp(36px, 3.5vw, 52px);
+  font-weight: 300;
+  text-transform: uppercase;
+  line-height: 1.10;
+  letter-spacing: 0.02em;
+  color: var(--bmw-near-black);
+  margin-bottom: 24px;
+}
+.section-title-dark {
+  font-size: clamp(36px, 3.5vw, 52px);
+  font-weight: 300;
+  text-transform: uppercase;
+  line-height: 1.10;
+  letter-spacing: 0.02em;
+  color: var(--bmw-white);
+  margin-bottom: 24px;
+}
+.section-body-light {
+  font-size: 16px; font-weight: 400;
+  line-height: 1.60;
+  color: var(--bmw-near-black);
+}
+.section-body-dark {
+  font-size: 16px; font-weight: 300;
+  line-height: 1.60;
+  color: rgba(255,255,255,0.55);
+}
+
+/* ── OVERVIEW — WHITE ──────────────────────── */
+.overview { background: var(--bmw-white); }
+.overview-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 80px;
+  align-items: start;
+}
+.overview-body {
+  font-size: 17px; font-weight: 300;
+  line-height: 1.65;
+  color: var(--bmw-near-black);
+}
+.overview-body p + p { margin-top: 20px; }
+.overview-body strong { font-weight: 700; }
+
+.spec-card {
+  border-top: 1px solid var(--bmw-light-line);
+  padding: 20px 0;
+}
+.spec-card:last-child { border-bottom: 1px solid var(--bmw-light-line); }
+.spec-label {
+  font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.14em;
+  color: var(--bmw-meta-gray); margin-bottom: 6px;
+}
+.spec-value {
+  font-size: 15px; font-weight: 400;
+  color: var(--bmw-near-black); line-height: 1.30;
+}
+
+.role-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 32px; }
+.role-tag {
+  font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--bmw-near-black);
+  border: 1px solid var(--bmw-near-black);
+  padding: 6px 14px;
+}
+
+/* ── CHALLENGE — DARK ──────────────────────── */
+.challenge { background: var(--bmw-dark-hero); }
+
+.challenge-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 64px;
+  border-top: 1px solid var(--bmw-dark-line);
+}
+.challenge-card {
+  padding: 40px 36px 40px 0;
+  border-right: 1px solid var(--bmw-dark-line);
+  margin-right: 36px;
+  transition: opacity 0.2s;
+}
+.challenge-card:last-child { border-right: none; margin-right: 0; }
+.challenge-card:hover { opacity: 0.85; }
+
+.challenge-num {
+  font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.14em;
+  color: var(--bmw-blue); margin-bottom: 20px;
+}
+.challenge-card h3 {
+  font-size: 18px; font-weight: 700;
+  color: var(--bmw-white);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  line-height: 1.20;
+  margin-bottom: 14px;
+}
+.challenge-card p {
+  font-size: 14px; font-weight: 300;
+  color: rgba(255,255,255,0.50);
+  line-height: 1.60;
+}
+
+/* ── SOLUTION — WHITE ──────────────────────── */
+.solution { background: var(--bmw-white); }
+
+.solution-rows { margin-top: 64px; }
+.sol-row {
+  display: grid;
+  grid-template-columns: 72px 1fr 2fr;
+  gap: 0;
+  align-items: start;
+  border-top: 1px solid var(--bmw-light-line);
+  padding: 36px 0;
+  transition: background 0.2s;
+  position: relative;
+}
+.sol-row::before {
+  content: '';
+  position: absolute; left: 0; top: 0; bottom: 0;
+  width: 2px; background: var(--bmw-blue);
+  opacity: 0; transition: opacity 0.2s;
+}
+.sol-row:hover::before { opacity: 1; }
+.sol-row:last-child { border-bottom: 1px solid var(--bmw-light-line); }
+
+.sol-num {
+  font-size: 32px; font-weight: 300;
+  color: #d8d8d8;
+  line-height: 1.15;
+  padding-left: 2px;
+}
+.sol-title-wrap { padding-right: 40px; }
+.sol-title {
+  font-size: 15px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.05em;
+  color: var(--bmw-near-black); line-height: 1.20;
+}
+.sol-sub {
+  font-size: 11px; font-weight: 400;
+  text-transform: uppercase; letter-spacing: 0.10em;
+  color: var(--bmw-meta-gray); margin-top: 4px;
+}
+.sol-desc {
+  font-size: 15px; font-weight: 300;
+  color: var(--bmw-near-black); line-height: 1.65;
+}
+
+/* ── WALKTHROUGH — DARK ────────────────────── */
+.walkthrough { background: var(--bmw-dark-hero); }
+.walkthrough-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2px;
+  margin-top: 64px;
+}
+.wt-card {
+  background: var(--bmw-dark-raised);
+  overflow: hidden;
+}
+.wt-screen {
+  height: 200px;
+  display: flex; align-items: center; justify-content: center;
+  background: #111;
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.wt-screen-inner {
+  width: 80%; text-align: center;
+}
+.wt-timestamp {
+  position: absolute; top: 16px; left: 16px;
+  font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.12em;
+  color: var(--bmw-blue);
+  border: 1px solid rgba(28,105,212,0.4);
+  padding: 4px 10px;
+}
+.wt-body { padding: 28px 32px 36px; }
+.wt-step-label {
+  font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.14em;
+  color: var(--bmw-blue); margin-bottom: 10px;
+}
+.wt-card h3 {
+  font-size: 17px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.04em;
+  color: var(--bmw-white); line-height: 1.20;
+  margin-bottom: 12px;
+}
+.wt-card p {
+  font-size: 14px; font-weight: 300;
+  color: rgba(255,255,255,0.50); line-height: 1.60;
+}
+
+/* Waveform */
+.waveform { display: flex; align-items: center; gap: 3px; justify-content: center; }
+.w-bar {
+  width: 3px; background: var(--bmw-blue);
+  animation: wave 1.2s ease-in-out infinite;
+}
+@keyframes wave {
+  0%,100% { height: 4px; opacity: 0.3; }
+  50% { height: 36px; opacity: 1; }
+}
+
+/* ── PROCESS — WHITE ───────────────────────── */
+.process { background: var(--bmw-white); }
+.process-track {
+  margin-top: 64px;
+  display: flex;
+  border-top: 1px solid var(--bmw-light-line);
+}
+.pt-item {
+  flex: 1;
+  padding: 32px 24px 0 0;
+  border-right: 1px solid var(--bmw-light-line);
+}
+.pt-item:last-child { border-right: none; padding-right: 0; }
+
+.pt-num {
+  font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.14em;
+  color: var(--bmw-blue); margin-bottom: 12px;
+}
+.pt-title {
+  font-size: 15px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.03em;
+  color: var(--bmw-near-black); margin-bottom: 8px;
+}
+.pt-desc {
+  font-size: 13px; font-weight: 300;
+  color: var(--bmw-meta-gray); line-height: 1.55;
+}
+
+/* ── IMPACT — DARK ─────────────────────────── */
+.impact { background: var(--bmw-dark-hero); }
+
+.impact-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: 64px;
+  border-top: 1px solid var(--bmw-dark-line);
+}
+.impact-stat {
+  padding: 40px 32px 40px 0;
+  border-right: 1px solid var(--bmw-dark-line);
+  margin-right: 32px;
+}
+.impact-stat:last-child { border-right: none; margin-right: 0; }
+
+.impact-num {
+  font-size: clamp(48px, 5vw, 68px);
+  font-weight: 300;
+  text-transform: uppercase;
+  line-height: 1.00;
+  color: var(--bmw-white);
+  margin-bottom: 8px;
+}
+.impact-num-blue { color: var(--bmw-blue); }
+
+.impact-label {
+  font-size: 13px; font-weight: 400;
+  color: rgba(255,255,255,0.45); line-height: 1.40;
+}
+.impact-sub {
+  font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.10em;
+  color: var(--bmw-meta-gray); margin-top: 4px;
+}
+
+.impact-quotes {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 2px; margin-top: 2px;
+}
+.iq-card {
+  background: var(--bmw-dark-raised);
+  padding: 40px 48px;
+}
+.iq-mark {
+  font-size: 48px; font-weight: 300;
+  color: var(--bmw-blue); line-height: 1;
+  margin-bottom: 12px;
+}
+.iq-card p {
+  font-size: 16px; font-weight: 300;
+  color: rgba(255,255,255,0.65); line-height: 1.65;
+  font-style: italic;
+}
+.iq-author {
+  font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.10em;
+  color: var(--bmw-meta-gray); margin-top: 20px;
+}
+
+/* ── TECH — WHITE ──────────────────────────── */
+.tech { background: var(--bmw-white); }
+.tech-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 64px;
+  border-top: 1px solid var(--bmw-light-line);
+}
+.tech-card {
+  padding: 36px 36px 36px 0;
+  border-right: 1px solid var(--bmw-light-line);
+  margin-right: 36px;
+  position: relative;
+}
+.tech-card:last-child { border-right: none; margin-right: 0; }
+.tech-card::before {
+  content: '';
+  position: absolute; top: 0; left: -1px; right: 36px; height: 2px;
+  background: var(--bmw-blue);
+  opacity: 0; transition: opacity 0.2s;
+}
+.tech-card:hover::before { opacity: 1; }
+.tech-num {
+  font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.14em;
+  color: var(--bmw-blue); margin-bottom: 16px;
+}
+.tech-card h3 {
+  font-size: 17px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.04em;
+  color: var(--bmw-near-black); line-height: 1.20;
+  margin-bottom: 10px;
+}
+.tech-card p {
+  font-size: 14px; font-weight: 300;
+  color: var(--bmw-meta-gray); line-height: 1.60;
+}
+.tech-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+.tech-tag {
+  font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--bmw-near-black);
+  border: 1px solid #d0d0d0;
+  padding: 4px 10px;
+}
+
+/* ── LEARNINGS — DARK ──────────────────────── */
+.learnings { background: var(--bmw-dark-hero); }
+.learnings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2px;
+  margin-top: 64px;
+}
+.lr-card {
+  background: var(--bmw-dark-raised);
+  padding: 40px 48px;
+  display: flex; gap: 28px; align-items: flex-start;
+  transition: background 0.2s;
+}
+.lr-card:hover { background: #2a2a2a; }
+.lr-num {
+  font-size: 36px; font-weight: 300;
+  color: rgba(255,255,255,0.10);
+  line-height: 1;
+  flex-shrink: 0; min-width: 48px;
+  transition: color 0.2s;
+}
+.lr-card:hover .lr-num { color: var(--bmw-blue); }
+.lr-title {
+  font-size: 15px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.04em;
+  color: var(--bmw-white); margin-bottom: 10px; line-height: 1.20;
+}
+.lr-desc {
+  font-size: 14px; font-weight: 300;
+  color: rgba(255,255,255,0.45); line-height: 1.60;
+}
+
+/* ── FOOTER — DARK ─────────────────────────── */
+footer {
+  background: var(--bmw-dark-hero);
+  border-top: 1px solid var(--bmw-dark-line);
+  padding: 56px 80px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.footer-left { display: flex; align-items: center; gap: 20px; }
+.footer-text {
+  font-size: 13px; font-weight: 400;
+  color: rgba(255,255,255,0.4);
+  line-height: 1.50;
+}
+.footer-text strong {
+  color: rgba(255,255,255,0.7);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  display: block; margin-bottom: 3px;
+}
+.footer-right {
+  font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.14em;
+  color: var(--bmw-meta-gray);
+  text-align: right;
+}
+
+.yt-ratio {
+  position: relative;
+  width: 100%;
+  padding-bottom: 56.25%; /* 16:9 */
+  height: 0;
+  overflow: hidden;
+}
+.yt-ratio iframe {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  border: 0;
+  display: block;
+}
+/* ── SCROLL REVEAL ─────────────────────────── */
+.reveal {
+  opacity: 0; transform: translateY(16px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.revealed { opacity: 1; transform: translateY(0); }
+
+/* ── RESPONSIVE ────────────────────────────── */
+@media (max-width: 1024px) {
+  section { padding: 72px 40px; }
+  .hero-content { padding: 80px 40px 64px; }
+  .video-section { padding: 0 40px 64px; }
+  .hero-badge-area { display: none; }
+  .overview-grid { grid-template-columns: 1fr; gap: 48px; }
+  .challenge-grid { grid-template-columns: 1fr 1fr; }
+  .impact-stats { grid-template-columns: 1fr 1fr; }
+  .impact-quotes { grid-template-columns: 1fr; }
+  .tech-grid { grid-template-columns: 1fr 1fr; }
+  .learnings-grid { grid-template-columns: 1fr; }
+  .walkthrough-grid { grid-template-columns: 1fr; }
+  footer { flex-direction: column; gap: 24px; text-align: center; }
+  .footer-right { text-align: center; }
+}
+@media (max-width: 680px) {
+  section { padding: 56px 24px; }
+  .hero-content { padding: 72px 24px 56px; }
+  .video-section { padding: 0 24px 48px; }
+  .challenge-grid,
+  .process-track { flex-direction: column; }
+  .pt-item { border-right: none; border-bottom: 1px solid var(--bmw-light-line); padding: 24px 0; }
+  .impact-stats { grid-template-columns: 1fr 1fr; }
+  .tech-grid { grid-template-columns: 1fr; }
+  nav { padding: 0 24px; }
+  .nav-right { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav>
+  <div class="nav-logo-wrap">
+    <!-- BMW roundel SVG -->
+    <div class="bmw-roundel"><svg width="44" height="44" viewBox="0 0 53 53" xmlns="http://www.w3.org/2000/svg">
+  <path d="M26.435,0C11.836,0,0,11.836,0,26.435s11.836,26.435,26.435,26.435s26.435-11.836,26.435-26.435S41.034,0,26.435,0z M51.15,26.435C51.15,40.084,40.086,51.15,26.435,51.15C12.784,51.15,1.719,40.084,1.719,26.435C1.719,12.785,12.785,1.719,26.435,1.719C40.084,1.719,51.15,12.785,51.15,26.435z" fill="#ffffff"/>
+  <g transform="translate(7.305,3.109)" fill="#ffffff" fill-rule="nonzero">
+    <path d="M31.941,12.111c0.359,0.385,0.877,1.007,1.167,1.384l5.353-3.397c-0.267-0.35-0.693-0.881-1.012-1.256l-3.39,2.241l-0.232,0.199l0.173-0.252l1.497-2.987l-1.059-1.059l-2.988,1.497l-0.252,0.173l0.201-0.232l2.243-3.388c-0.395-0.336-0.774-0.643-1.258-1.017l-3.397,5.348c0.43,0.331,0.998,0.818,1.36,1.149l3.199-1.66l0.205-0.151l-0.151,0.205L31.941,12.111z"/>
+    <path d="M19.795,5.333l1.462-3.277l0.094-0.29l-0.026,0.303l0.154,4.378c0.513,0.048,1.043,0.12,1.565,0.207l-0.238-6.484C22.075,0.089,21.348,0.031,20.62,0l-1.441,3.576l-0.051,0.266l-0.051-0.266L17.638,0c-0.727,0.031-1.455,0.089-2.185,0.169l-0.238,6.484c0.522-0.087,1.052-0.157,1.565-0.207l0.154-4.378l-0.026-0.303l0.094,0.29l1.462,3.277H19.795z"/>
+    <path d="M7.966,10.501c0.845-0.89,1.324-1.919,0.478-2.902C7.984,7.066,7.212,6.949,6.571,7.212L6.508,7.237l0.02-0.057c0.095-0.253,0.156-1.061-0.531-1.619C5.659,5.289,5.238,5.188,4.812,5.232C4.018,5.312,3.407,5.855,1.744,7.709C1.242,8.269,0.511,9.151,0.073,9.723c0,0,4.568,4.333,4.568,4.333c1.514-1.675,2.131-2.298,3.325-3.556z M2.005,9.441c0.92-1.125,1.898-2.146,2.341-2.55C4.486,6.763,4.638,6.635,4.823,6.585c0.3-0.082,0.609,0.131,0.679,0.439c0.07,0.309-0.124,0.603-0.34,0.845C4.675,8.418,2.891,10.284,2.891,10.284L2.005,9.441z M3.794,11.138c0,0,1.737-1.837,2.305-2.425c0.225-0.233,0.369-0.374,0.525-0.45c0.2-0.098,0.419-0.118,0.615,0.013c0.193,0.129,0.281,0.351,0.233,0.572c-0.057,0.263-0.272,0.513-0.449,0.703c-0.239,0.257-2.3,2.462-2.303,2.465L3.794,11.138z"/>
+  </g>
+  <path d="M42.111,26.435H26.435V10.759C35.098,10.759,42.111,17.771,42.111,26.435z" fill="#ffffff"/>
+  <path d="M26.435,26.435v15.676c-8.663,0-15.676-7.013-15.676-15.676H26.435z" fill="#ffffff"/>
+  <path d="M26.435,10.759v15.676H10.759C10.759,17.771,17.771,10.759,26.435,10.759z" fill="#0066B1"/>
+  <path d="M42.111,26.435c0,8.663-7.013,15.676-15.676,15.676V26.435H42.111z" fill="#0066B1"/>
+</svg>
+    </div>
+    <div class="nav-divider-v"></div>
+    <div class="nav-site-name">Case Study</div>
+  </div>
+  <div class="nav-right">
+    <a class="nav-link" href="#">Overview</a>
+    <a class="nav-link" href="#">Solution</a>
+    <a class="nav-link" href="#">Impact</a>
+    <a class="nav-cta" href="#">UX Portfolio</a>
+  </div>
+</nav>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="hero-lines"></div>
+  <div class="hero-glow"></div>
+
+  <div class="hero-badge-area">
+    <div class="collab-text">Built with</div>
+    <div class="google-g-badge">
+      <svg width="20" height="20" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+      Google AI Studio
+    </div>
+    <div class="collab-text">Live API · Gemini 2.0 Flash</div>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-eyebrow">
+      <div class="hero-eyebrow-line"></div>
+      <div class="hero-eyebrow-text">Google AI Studio · Live API · Real-Time Voice & Video</div>
+      <div class="live-badge"><div class="live-dot"></div> Live Demo</div>
+    </div>
+
+    <h1 class="hero-title">
+      Designing the<br>
+      <span class="hero-title-accent">Intelligent</span><br>
+      Automotive<br>
+      Assistant
+    </h1>
+
+    <p class="hero-desc">
+      A UX case study exploring real-time multimodal AI interaction for BMW drivers — built entirely in Google AI Studio using the Gemini Live API for simultaneous voice and video.
+    </p>
+
+    <div class="hero-meta-row">
+      <div class="hero-meta-item">
+        <div class="hero-meta-label">Platform</div>
+        <div class="hero-meta-val">Google AI Studio</div>
+      </div>
+      <div class="hero-meta-item">
+        <div class="hero-meta-label">Technology</div>
+        <div class="hero-meta-val">Gemini Live API</div>
+      </div>
+      <div class="hero-meta-item">
+        <div class="hero-meta-label">Industry</div>
+        <div class="hero-meta-val">Automotive / AI</div>
+      </div>
+      <div class="hero-meta-item">
+        <div class="hero-meta-label">Demo Type</div>
+        <div class="hero-meta-val">Voice + Video · Real-Time</div>
+      </div>
+      <div class="hero-meta-item">
+        <div class="hero-meta-label">Year</div>
+        <div class="hero-meta-val">2025</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Google colour stripe — a nod to the platform -->
+<div class="g-stripe"></div>
+
+<!-- ── VIDEO ── -->
+<div class="video-section">
+  <div class="video-label-row">
+    <div class="live-badge"><div class="live-dot"></div> Demo Recording</div>
+    <div class="video-label-text">Recorded live in Google AI Studio — no post-processing</div>
+  </div>
+  <div class="video-wrapper">
+    <div class="yt-ratio">
+      <iframe
+        src="https://www.youtube.com/embed/_-zHNToDMo4?si=KIfQ5p3b8yIitUJt"
+        title="BMW × Google AI Studio — Live API Demo"
+        frameborder="0"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allowfullscreen>
+      </iframe>
+    </div>
+    <div class="video-overlay">
+      <span class="video-overlay-title">BMW × Gemini Live API — Real-Time Voice & Video</span>
+      <div class="live-badge"><div class="live-dot"></div> Gemini 2.0 Flash</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── OVERVIEW — WHITE ── -->
+<section class="overview reveal">
+  <div class="section-eyebrow">
+    <div class="eyebrow-line eyebrow-line-blue"></div>
+    <div class="eyebrow-text eyebrow-text-blue">Project Overview</div>
+  </div>
+  <div class="overview-grid">
+    <div>
+      <h2 class="section-title-light">Reimagining the in-car AI experience</h2>
+      <div class="overview-body">
+        <p>This project explores a <strong>zero-setup, real-time AI interaction layer</strong> for automotive experiences — specifically prototyped for BMW. Using Google AI Studio's Live API, the demo enables a driver to engage with an intelligent assistant through natural voice conversation and live video simultaneously.</p>
+        <p>The entire prototype was built directly inside <strong>Google AI Studio's Playground</strong> — requiring no backend infrastructure, no custom code deployment, and no additional tooling. Time from concept to working demo: under two hours.</p>
+        <p>The experience demonstrates how <strong>Gemini's multimodal capabilities</strong> can transform a vehicle into a context-aware, voice-native AI interface that understands the driver's environment in real time.</p>
+      </div>
+      <div class="role-tags">
+        <div class="role-tag">UX Research</div>
+        <div class="role-tag">Prototyping</div>
+        <div class="role-tag">Interaction Design</div>
+        <div class="role-tag">Prompt Engineering</div>
+        <div class="role-tag">Demo Direction</div>
+      </div>
+    </div>
+    <div>
+      <div class="spec-card">
+        <div class="spec-label">Core Technology</div>
+        <div class="spec-value">Gemini 2.0 Flash · Live API<br>Real-time bidirectional audio + video</div>
+      </div>
+      <div class="spec-card">
+        <div class="spec-label">Build Environment</div>
+        <div class="spec-value">Google AI Studio Playground<br>Grounding with Google Search enabled</div>
+      </div>
+      <div class="spec-card">
+        <div class="spec-label">Interaction Modalities</div>
+        <div class="spec-value">Voice (continuous) · Camera feed · Text fallback</div>
+      </div>
+      <div class="spec-card">
+        <div class="spec-label">Target User</div>
+        <div class="spec-value">BMW driver — hands-free, context-aware vehicle intelligence</div>
+      </div>
+      <div class="spec-card">
+        <div class="spec-label">Thinking Level</div>
+        <div class="spec-value">Minimal — optimised for voice-first speed</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CHALLENGE — DARK ── -->
+<section class="challenge reveal">
+  <div class="section-eyebrow">
+    <div class="eyebrow-line eyebrow-line-white"></div>
+    <div class="eyebrow-text eyebrow-text-white">The Challenge</div>
+  </div>
+  <h2 class="section-title-dark">What drivers actually need<br>from in-car AI</h2>
+  <div class="challenge-grid">
+    <div class="challenge-card">
+      <div class="challenge-num">01</div>
+      <h3>Voice-First,<br>Always</h3>
+      <p>Drivers cannot interact with screens safely. AI must be hands-free, low-latency, and work with natural speech — not rigid commands.</p>
+    </div>
+    <div class="challenge-card">
+      <div class="challenge-num">02</div>
+      <h3>Sub-Second<br>Latency</h3>
+      <p>Traditional chatbot UX fails in automotive contexts. Delays of even two seconds create frustration and genuine distraction risk.</p>
+    </div>
+    <div class="challenge-card">
+      <div class="challenge-num">03</div>
+      <h3>Visual Context<br>Awareness</h3>
+      <p>The AI must understand the environment — road signs, dashboard warnings, parking — through live camera, not voice alone.</p>
+    </div>
+    <div class="challenge-card">
+      <div class="challenge-num">04</div>
+      <h3>Rapid Proof of<br>Concept</h3>
+      <p>Enterprise automotive demos traditionally require months and large engineering teams. The business need was days, not quarters.</p>
+    </div>
+    <div class="challenge-card">
+      <div class="challenge-num">05</div>
+      <h3>Live Information<br>Access</h3>
+      <p>Drivers need real-time data: traffic, nearby services, weather. Static AI without grounding provides outdated, unreliable answers.</p>
+    </div>
+    <div class="challenge-card">
+      <div class="challenge-num">06</div>
+      <h3>Premium Brand<br>Alignment</h3>
+      <p>BMW is precision, performance, luxury. The AI experience must feel seamlessly integrated — not bolted-on — and match that positioning.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── SOLUTION — WHITE ── -->
+<section class="solution reveal">
+  <div class="section-eyebrow">
+    <div class="eyebrow-line eyebrow-line-blue"></div>
+    <div class="eyebrow-text eyebrow-text-blue">The Solution</div>
+  </div>
+  <h2 class="section-title-light">Google AI Studio Live API —<br>the fastest path to multimodal AI</h2>
+  <div class="solution-rows">
+    <div class="sol-row">
+      <div class="sol-num">01</div>
+      <div class="sol-title-wrap">
+        <div class="sol-title">Gemini Live API</div>
+        <div class="sol-sub">Core Engine</div>
+      </div>
+      <div class="sol-desc">Google's Live API enables truly bidirectional streaming voice and video with Gemini. Unlike request-response models, it maintains a persistent connection — allowing the AI to respond naturally and react to real-time camera input. This is the technical foundation making sub-500ms interaction possible.</div>
+    </div>
+    <div class="sol-row">
+      <div class="sol-num">02</div>
+      <div class="sol-title-wrap">
+        <div class="sol-title">AI Studio Playground</div>
+        <div class="sol-sub">No-Code Prototype</div>
+      </div>
+      <div class="sol-desc">The entire BMW demo was built and validated directly in Google AI Studio's Real-time section — no engineering setup, no deployment pipeline. This radical simplicity reduced time-to-demo from weeks to hours, enabling rapid UX iteration and stakeholder validation before any engineering investment.</div>
+    </div>
+    <div class="sol-row">
+      <div class="sol-num">03</div>
+      <div class="sol-title-wrap">
+        <div class="sol-title">Google Search Grounding</div>
+        <div class="sol-sub">Live Data Layer</div>
+      </div>
+      <div class="sol-desc">Enabling Google Search grounding transforms Gemini from a static model into a real-time information layer. Drivers asking about traffic, nearby charging stations, or service centres receive live, accurate answers. One toggle in the AI Studio sidebar activates this capability.</div>
+    </div>
+    <div class="sol-row">
+      <div class="sol-num">04</div>
+      <div class="sol-title-wrap">
+        <div class="sol-title">System Instruction Design</div>
+        <div class="sol-sub">UX Persona Layer</div>
+      </div>
+      <div class="sol-desc">The UX design work lives primarily in the system prompt — crafting a BMW-specific AI persona with the right tone (confident, premium, concise), appropriate response length for voice, and intelligent handling of vehicle-specific queries. This is where interaction design thinking directly shapes AI behaviour.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── WALKTHROUGH — DARK ── -->
+<section class="walkthrough reveal">
+  <div class="section-eyebrow">
+    <div class="eyebrow-line eyebrow-line-white"></div>
+    <div class="eyebrow-text eyebrow-text-white">Demo Walkthrough</div>
+  </div>
+  <h2 class="section-title-dark">Four key interaction<br>moments in the demo</h2>
+  <div class="walkthrough-grid">
+
+    <div class="wt-card">
+      <div class="wt-screen">
+        <div class="wt-timestamp">00:00 – 00:15</div>
+        <div class="wt-screen-inner">
+          <div class="waveform">
+            <div class="w-bar" style="animation-delay:0.00s"></div>
+            <div class="w-bar" style="animation-delay:0.10s"></div>
+            <div class="w-bar" style="animation-delay:0.20s"></div>
+            <div class="w-bar" style="animation-delay:0.30s"></div>
+            <div class="w-bar" style="animation-delay:0.40s"></div>
+            <div class="w-bar" style="animation-delay:0.15s"></div>
+            <div class="w-bar" style="animation-delay:0.25s"></div>
+            <div class="w-bar" style="animation-delay:0.05s"></div>
+            <div class="w-bar" style="animation-delay:0.35s"></div>
+          </div>
+          <div style="margin-top:14px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:rgba(255,255,255,0.25)">Live voice stream active</div>
+        </div>
+      </div>
+      <div class="wt-body">
+        <div class="wt-step-label">Step 01</div>
+        <h3>Natural Session Initiation</h3>
+        <p>The driver activates the assistant with a natural utterance — no wake word required. The Live API's persistent connection means the AI is always listening, providing an experience closer to speaking to a co-pilot than operating an app.</p>
+      </div>
+    </div>
+
+    <div class="wt-card">
+      <div class="wt-screen">
+        <div class="wt-timestamp">00:16 – 00:45</div>
+        <div class="wt-screen-inner">
+          <svg viewBox="0 0 200 110" width="75%" fill="none">
+            <rect x="8" y="8" width="184" height="94" fill="rgba(28,105,212,0.08)" stroke="rgba(28,105,212,0.25)" stroke-width="1"/>
+            <rect x="20" y="20" width="110" height="8" fill="rgba(28,105,212,0.5)"/>
+            <rect x="20" y="36" width="80" height="5" fill="rgba(255,255,255,0.15)"/>
+            <rect x="20" y="48" width="60" height="5" fill="rgba(255,255,255,0.10)"/>
+            <rect x="20" y="62" width="160" height="1" fill="rgba(255,255,255,0.06)"/>
+            <rect x="20" y="72" width="90" height="5" fill="rgba(255,255,255,0.10)"/>
+            <rect x="20" y="84" width="120" height="5" fill="rgba(255,255,255,0.07)"/>
+            <circle cx="180" cy="20" r="5" fill="rgba(28,105,212,0.7)"/>
+          </svg>
+        </div>
+      </div>
+      <div class="wt-body">
+        <div class="wt-step-label">Step 02</div>
+        <h3>Contextual Vehicle Query</h3>
+        <p>The driver asks about a dashboard warning or navigation decision. Gemini responds with accurate, contextual information while maintaining BMW's premium persona — without requiring any screen interaction.</p>
+      </div>
+    </div>
+
+    <div class="wt-card">
+      <div class="wt-screen">
+        <div class="wt-timestamp">00:46 – 01:10</div>
+        <div class="wt-screen-inner">
+          <svg viewBox="0 0 200 110" width="75%" fill="none">
+            <rect x="8" y="8" width="184" height="94" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+            <rect x="20" y="20" width="110" height="8" fill="rgba(255,255,255,0.12)"/>
+            <rect x="20" y="36" width="70" height="5" fill="rgba(28,105,212,0.5)"/>
+            <rect x="20" y="48" width="90" height="5" fill="rgba(255,255,255,0.08)"/>
+            <rect x="130" y="28" width="50" height="50" fill="rgba(28,105,212,0.12)" stroke="rgba(28,105,212,0.3)" stroke-width="1"/>
+            <text x="155" y="56" text-anchor="middle" font-size="18" fill="rgba(28,105,212,0.8)">📍</text>
+            <rect x="20" y="68" width="100" height="1" fill="rgba(28,105,212,0.3)"/>
+            <rect x="20" y="78" width="80" height="5" fill="rgba(255,255,255,0.07)"/>
+            <rect x="20" y="90" width="60" height="5" fill="rgba(255,255,255,0.05)"/>
+          </svg>
+        </div>
+      </div>
+      <div class="wt-body">
+        <div class="wt-step-label">Step 03</div>
+        <h3>Grounded Real-Time Search</h3>
+        <p>The driver asks for nearby BMW service centres or current route conditions. With Google Search grounding active, Gemini pulls live data — indistinguishable from a human concierge with live internet access.</p>
+      </div>
+    </div>
+
+    <div class="wt-card">
+      <div class="wt-screen">
+        <div class="wt-timestamp">01:11 – End</div>
+        <div class="wt-screen-inner">
+          <svg viewBox="0 0 200 110" width="75%" fill="none">
+            <rect x="8" y="8" width="184" height="94" fill="rgba(0,0,0,0.4)" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+            <circle cx="100" cy="55" r="32" fill="none" stroke="rgba(28,105,212,0.3)" stroke-width="1"/>
+            <circle cx="100" cy="55" r="20" fill="none" stroke="rgba(28,105,212,0.5)" stroke-width="1"/>
+            <path d="M92 47 L115 55 L92 63 Z" fill="rgba(28,105,212,0.8)"/>
+            <rect x="20" y="92" width="160" height="1" fill="rgba(255,255,255,0.06)"/>
+            <text x="100" y="104" text-anchor="middle" font-size="8" fill="rgba(255,255,255,0.2)" font-family="Barlow,Helvetica,sans-serif" font-weight="700" letter-spacing="1">CAMERA FEED ACTIVE</text>
+          </svg>
+        </div>
+      </div>
+      <div class="wt-body">
+        <div class="wt-step-label">Step 04</div>
+        <h3>Live Camera Vision</h3>
+        <p>The camera feed activates, allowing Gemini to see and describe the driver's environment in real time — reading road signs, identifying parking, or describing what's ahead. Visual AI meets voice interaction.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── PROCESS — WHITE ── -->
+<section class="process reveal">
+  <div class="section-eyebrow">
+    <div class="eyebrow-line eyebrow-line-blue"></div>
+    <div class="eyebrow-text eyebrow-text-blue">Design Process</div>
+  </div>
+  <h2 class="section-title-light">From idea to live demo</h2>
+  <p class="section-body-light" style="max-width:520px; color:var(--bmw-meta-gray); margin-bottom:0;">
+    The UX process was compressed by AI Studio's power — weeks of engineering setup collapsed into a single design sprint.
+  </p>
+  <div class="process-track">
+    <div class="pt-item">
+      <div class="pt-num">01</div>
+      <div class="pt-title">Discovery</div>
+      <div class="pt-desc">Automotive UX pain-points, voice AI benchmarking, BMW brand audit</div>
+    </div>
+    <div class="pt-item">
+      <div class="pt-num">02</div>
+      <div class="pt-title">Use Case Mapping</div>
+      <div class="pt-desc">Journey mapping for driver scenarios, multimodal interaction flows</div>
+    </div>
+    <div class="pt-item">
+      <div class="pt-num">03</div>
+      <div class="pt-title">Prompt Design</div>
+      <div class="pt-desc">System instruction authoring, persona definition, response calibration</div>
+    </div>
+    <div class="pt-item">
+      <div class="pt-num">04</div>
+      <div class="pt-title">AI Studio Build</div>
+      <div class="pt-desc">Live API config, search grounding, thinking-level tuning</div>
+    </div>
+    <div class="pt-item">
+      <div class="pt-num">05</div>
+      <div class="pt-title">Live Testing</div>
+      <div class="pt-desc">Real-time voice + video QA, latency benchmarking, scenario coverage</div>
+    </div>
+    <div class="pt-item">
+      <div class="pt-num">06</div>
+      <div class="pt-title">Demo Recording</div>
+      <div class="pt-desc">Stakeholder demo capture, business case documentation</div>
+    </div>
+  </div>
+</section>
+
+<!-- Google colour stripe -->
+<div class="g-stripe"></div>
+
+<!-- ── IMPACT — DARK ── -->
+<section class="impact reveal">
+  <div class="section-eyebrow">
+    <div class="eyebrow-line eyebrow-line-white"></div>
+    <div class="eyebrow-text eyebrow-text-white">Business Impact</div>
+  </div>
+  <h2 class="section-title-dark">Why this changes the<br>automotive AI equation</h2>
+
+  <div class="impact-stats">
+    <div class="impact-stat">
+      <div class="impact-num impact-num-blue">&lt;2H</div>
+      <div class="impact-label">Concept to working live demo</div>
+      <div class="impact-sub">vs. weeks traditionally</div>
+    </div>
+    <div class="impact-stat">
+      <div class="impact-num">0</div>
+      <div class="impact-label">Lines of backend code required</div>
+      <div class="impact-sub">Pure AI Studio, no infra</div>
+    </div>
+    <div class="impact-stat">
+      <div class="impact-num impact-num-blue">&lt;500ms</div>
+      <div class="impact-label">Voice response latency</div>
+      <div class="impact-sub">Streaming, persistent connection</div>
+    </div>
+    <div class="impact-stat">
+      <div class="impact-num">3×</div>
+      <div class="impact-label">Faster stakeholder buy-in</div>
+      <div class="impact-sub">Live prototype vs. static deck</div>
+    </div>
+  </div>
+
+  <div class="impact-quotes">
+    <div class="iq-card">
+      <div class="iq-mark">"</div>
+      <p>The most striking thing about this demo is not the technology — it's how accessible the technology has become. A UX designer, working alone in an afternoon, built something that would have required a cross-functional AI engineering team six months ago.</p>
+      <div class="iq-author">— Stakeholder, prototype review session</div>
+    </div>
+    <div class="iq-card">
+      <div class="iq-mark">"</div>
+      <p>Google AI Studio's Live API removes the last barrier between UX vision and working AI prototype. When the tool to build the thing is as fast as the idea itself, the design process fundamentally changes — for the better.</p>
+      <div class="iq-author">— UX Lead, post-demo debrief</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── TECH STACK — WHITE ── -->
+<section class="tech reveal">
+  <div class="section-eyebrow">
+    <div class="eyebrow-line eyebrow-line-blue"></div>
+    <div class="eyebrow-text eyebrow-text-blue">Technology Stack</div>
+  </div>
+  <h2 class="section-title-light">Everything built on<br>Google's AI platform</h2>
+  <div class="tech-grid">
+    <div class="tech-card">
+      <div class="tech-num">01</div>
+      <h3>Gemini 2.0 Flash</h3>
+      <p>Google's fastest multimodal model, optimised for real-time interaction. The Live API variant supports persistent bidirectional streaming — essential for voice-first automotive UX.</p>
+      <div class="tech-tags">
+        <span class="tech-tag">Multimodal</span>
+        <span class="tech-tag">Streaming</span>
+        <span class="tech-tag">Real-time</span>
+      </div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-num">02</div>
+      <h3>Live API — Voice + Video</h3>
+      <p>AI Studio's real-time interface supporting simultaneous audio input/output and live camera feeds — enabling a true co-pilot AI experience with continuous conversational context.</p>
+      <div class="tech-tags">
+        <span class="tech-tag">Bidirectional</span>
+        <span class="tech-tag">Low-latency</span>
+        <span class="tech-tag">Persistent</span>
+      </div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-num">03</div>
+      <h3>Google Search Grounding</h3>
+      <p>One-toggle activation of live web search. Drivers asking about traffic, service centres, or fuel prices receive current, accurate answers — not data from a stale training cutoff.</p>
+      <div class="tech-tags">
+        <span class="tech-tag">Live Search</span>
+        <span class="tech-tag">Factual</span>
+        <span class="tech-tag">No Hallucination</span>
+      </div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-num">04</div>
+      <h3>System Instructions</h3>
+      <p>The primary UX design artefact — a BMW-specific persona prompt defining tone, response style, domain knowledge, and interaction patterns for the driver context.</p>
+      <div class="tech-tags">
+        <span class="tech-tag">Prompt Design</span>
+        <span class="tech-tag">Persona</span>
+        <span class="tech-tag">Voice Cadence</span>
+      </div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-num">05</div>
+      <h3>Thinking Level: Minimal</h3>
+      <p>Configured to minimal thinking mode for voice interaction — prioritising speed and natural conversation flow over extended reasoning, matching automotive requirements perfectly.</p>
+      <div class="tech-tags">
+        <span class="tech-tag">Speed-optimised</span>
+        <span class="tech-tag">Voice-first</span>
+        <span class="tech-tag">AI Studio</span>
+      </div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-num">06</div>
+      <h3>Camera Vision Input</h3>
+      <p>Live video stream fed directly to Gemini — enabling the AI to see, describe, and respond to the driver's visual environment without any custom computer vision setup.</p>
+      <div class="tech-tags">
+        <span class="tech-tag">Visual AI</span>
+        <span class="tech-tag">Zero Setup</span>
+        <span class="tech-tag">Real-time</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── LEARNINGS — DARK ── -->
+<section class="learnings reveal">
+  <div class="section-eyebrow">
+    <div class="eyebrow-line eyebrow-line-white"></div>
+    <div class="eyebrow-text eyebrow-text-white">Key Learnings</div>
+  </div>
+  <h2 class="section-title-dark">What this project taught us<br>about AI-native UX design</h2>
+  <div class="learnings-grid">
+    <div class="lr-card">
+      <div class="lr-num">01</div>
+      <div>
+        <div class="lr-title">The Prompt Is the Design</div>
+        <div class="lr-desc">In AI-native products, the system instruction is the primary UX artefact. Crafting voice cadence, persona warmth, response length, and domain expertise in text is a new core UX skill — as important as wireframing was for GUI design.</div>
+      </div>
+    </div>
+    <div class="lr-card">
+      <div class="lr-num">02</div>
+      <div>
+        <div class="lr-title">Live Demos Beat Wireframes</div>
+        <div class="lr-desc">A working real-time prototype generated stronger stakeholder conviction than any slide deck or static prototype. When people hear and see AI responding in real time, abstract capabilities become concrete value.</div>
+      </div>
+    </div>
+    <div class="lr-card">
+      <div class="lr-num">03</div>
+      <div>
+        <div class="lr-title">Multimodal Expands the Design Space</div>
+        <div class="lr-desc">Combining voice and video opens interaction patterns impossible in screen-first design. The camera as a UX input — letting AI see what users see — creates entirely new information architectures requiring new mental models.</div>
+      </div>
+    </div>
+    <div class="lr-card">
+      <div class="lr-num">04</div>
+      <div>
+        <div class="lr-title">Grounding Solves AI's Biggest UX Problem</div>
+        <div class="lr-desc">User trust collapses when AI hallucinates wrong addresses or outdated hours. Google Search grounding transformed the prototype from impressive-but-risky to production-credible. Reliable information is a UX requirement, not a nice-to-have.</div>
+      </div>
+    </div>
+    <div class="lr-card">
+      <div class="lr-num">05</div>
+      <div>
+        <div class="lr-title">Zero-to-Demo Speed Reshapes Strategy</div>
+        <div class="lr-desc">When prototyping multimodal AI takes hours instead of months, the entire product strategy changes. Teams can validate concepts and test brand-fit before committing engineering resources — dramatically reducing product risk.</div>
+      </div>
+    </div>
+    <div class="lr-card">
+      <div class="lr-num">06</div>
+      <div>
+        <div class="lr-title">Latency Is User Experience</div>
+        <div class="lr-desc">In voice UI, 800ms feels broken. 400ms feels magical. The Live API's streaming architecture — maintaining persistent connections rather than discrete requests — is what makes conversational AI feel genuinely natural rather than tool-like.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Google colour stripe -->
+<div class="g-stripe"></div>
+
+<!-- ── FOOTER — DARK ── -->
+<footer>
+  <div class="footer-left">
+    <div class="bmw-roundel" style="width:52px;height:52px;"><svg width="52" height="52" viewBox="0 0 53 53" xmlns="http://www.w3.org/2000/svg">
+  <path d="M26.435,0C11.836,0,0,11.836,0,26.435s11.836,26.435,26.435,26.435s26.435-11.836,26.435-26.435S41.034,0,26.435,0z M51.15,26.435C51.15,40.084,40.086,51.15,26.435,51.15C12.784,51.15,1.719,40.084,1.719,26.435C1.719,12.785,12.785,1.719,26.435,1.719C40.084,1.719,51.15,12.785,51.15,26.435z" fill="#ffffff"/>
+  <g transform="translate(7.305,3.109)" fill="#ffffff" fill-rule="nonzero">
+    <path d="M31.941,12.111c0.359,0.385,0.877,1.007,1.167,1.384l5.353-3.397c-0.267-0.35-0.693-0.881-1.012-1.256l-3.39,2.241l-0.232,0.199l0.173-0.252l1.497-2.987l-1.059-1.059l-2.988,1.497l-0.252,0.173l0.201-0.232l2.243-3.388c-0.395-0.336-0.774-0.643-1.258-1.017l-3.397,5.348c0.43,0.331,0.998,0.818,1.36,1.149l3.199-1.66l0.205-0.151l-0.151,0.205L31.941,12.111z"/>
+    <path d="M19.795,5.333l1.462-3.277l0.094-0.29l-0.026,0.303l0.154,4.378c0.513,0.048,1.043,0.12,1.565,0.207l-0.238-6.484C22.075,0.089,21.348,0.031,20.62,0l-1.441,3.576l-0.051,0.266l-0.051-0.266L17.638,0c-0.727,0.031-1.455,0.089-2.185,0.169l-0.238,6.484c0.522-0.087,1.052-0.157,1.565-0.207l0.154-4.378l-0.026-0.303l0.094,0.29l1.462,3.277H19.795z"/>
+    <path d="M7.966,10.501c0.845-0.89,1.324-1.919,0.478-2.902C7.984,7.066,7.212,6.949,6.571,7.212L6.508,7.237l0.02-0.057c0.095-0.253,0.156-1.061-0.531-1.619C5.659,5.289,5.238,5.188,4.812,5.232C4.018,5.312,3.407,5.855,1.744,7.709C1.242,8.269,0.511,9.151,0.073,9.723c0,0,4.568,4.333,4.568,4.333c1.514-1.675,2.131-2.298,3.325-3.556z M2.005,9.441c0.92-1.125,1.898-2.146,2.341-2.55C4.486,6.763,4.638,6.635,4.823,6.585c0.3-0.082,0.609,0.131,0.679,0.439c0.07,0.309-0.124,0.603-0.34,0.845C4.675,8.418,2.891,10.284,2.891,10.284L2.005,9.441z M3.794,11.138c0,0,1.737-1.837,2.305-2.425c0.225-0.233,0.369-0.374,0.525-0.45c0.2-0.098,0.419-0.118,0.615,0.013c0.193,0.129,0.281,0.351,0.233,0.572c-0.057,0.263-0.272,0.513-0.449,0.703c-0.239,0.257-2.3,2.462-2.303,2.465L3.794,11.138z"/>
+  </g>
+  <path d="M42.111,26.435H26.435V10.759C35.098,10.759,42.111,17.771,42.111,26.435z" fill="#ffffff"/>
+  <path d="M26.435,26.435v15.676c-8.663,0-15.676-7.013-15.676-15.676H26.435z" fill="#ffffff"/>
+  <path d="M26.435,10.759v15.676H10.759C10.759,17.771,17.771,10.759,26.435,10.759z" fill="#0066B1"/>
+  <path d="M42.111,26.435c0,8.663-7.013,15.676-15.676,15.676V26.435H42.111z" fill="#0066B1"/>
+</svg>
+    </div>
+    <div class="footer-text">
+      <strong>BMW × Google AI Studio</strong>
+      Case Study · UX Designer Portfolio · 2025
+    </div>
+  </div>
+  <div class="footer-right">
+    Built with Gemini 2.0 Flash<br>
+    Live API · Google AI Studio<br>
+    Real-Time Voice & Video
+  </div>
+</footer>
+
+<script>
+  // Scroll reveal
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('revealed');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
